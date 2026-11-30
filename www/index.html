@@ -1,0 +1,1046 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TiktokNew — Chemistry & Liquid Glass Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #02050c;
+      --bg-mid: #08152b;
+      --bg-glow: #0d2b57;
+      --glass-surface: rgba(18, 36, 68, 0.36);
+      --glass-surface-hover: rgba(30, 58, 108, 0.48);
+      --glass-border: rgba(165, 212, 255, 0.24);
+      --glass-highlight: rgba(255, 255, 255, 0.45);
+      --accent-cyan: #38bdf8;
+      --accent-blue: #2563eb;
+      --accent-indigo: #4f46e5;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(37, 99, 235, 0.28), transparent 45%),
+        radial-gradient(circle at 82% 80%, rgba(14, 165, 233, 0.22), transparent 50%),
+        radial-gradient(circle at 50% 45%, #0c2247 0%, #050c1a 55%, #010308 100%);
+      color: #f8fafc;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Химическая гексагональная сетка на фоне */
+    .chem-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.22;
+      background-image: url("data:image/svg+xml,%3Csvg width='84' height='144' viewBox='0 0 84 144' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2338bdf8' stroke-width='0.8'%3E%3Cpath d='M42 0L84 24V72L42 96L0 72V24L42 0Z'/%3E%3Cpath d='M42 96L84 120V144M42 96L0 120V144'/%3E%3Ccircle cx='42' cy='48' r='16' stroke-dasharray='3 3'/%3E%3C/g%3E%3C/svg%3E");
+      mask-image: radial-gradient(circle at 50% 50%, black 25%, transparent 82%);
+      -webkit-mask-image: radial-gradient(circle at 50% 50%, black 25%, transparent 82%);
+    }
+
+    /* Плавающие химические сферы / орбиты */
+    .orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(55px);
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 320px;
+      height: 320px;
+      top: -60px;
+      left: -80px;
+      background: rgba(29, 78, 216, 0.35);
+    }
+    .orb-2 {
+      width: 280px;
+      height: 280px;
+      bottom: 5%;
+      right: -70px;
+      background: rgba(6, 182, 212, 0.25);
+      animation-delay: -5s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(28px, 34px) scale(1.12); }
+    }
+
+    /* iOS 26 Liquid Glass эффект */
+    .liquid-glass {
+      position: relative;
+      background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.13) 0%,
+        rgba(56, 189, 248, 0.06) 45%,
+        rgba(15, 23, 42, 0.38) 100%
+      );
+      backdrop-filter: blur(24px) saturate(190%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      border: 1px solid rgba(186, 230, 253, 0.24);
+      box-shadow:
+        0 10px 30px -8px rgba(0, 4, 15, 0.7),
+        inset 0 1px 1px rgba(255, 255, 255, 0.42),
+        inset 0 -1px 2px rgba(56, 189, 248, 0.18);
+      transition:
+        transform 0.34s cubic-bezier(0.22, 1.25, 0.36, 1),
+        background 0.28s ease,
+        box-shadow 0.28s ease,
+        border-color 0.28s ease;
+      overflow: hidden;
+    }
+
+    /* Оптический блик по краю жидкого стекла */
+    .liquid-glass::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.55) 0%,
+        rgba(125, 211, 252, 0.18) 35%,
+        rgba(255, 255, 255, 0.04) 65%,
+        rgba(56, 189, 248, 0.35) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* Интерактивная кнопка жидкого стекла */
+    .liquid-btn {
+      cursor: pointer;
+      user-select: none;
+    }
+    .liquid-btn:hover {
+      transform: translateY(-2px) scale(1.012);
+      border-color: rgba(186, 230, 253, 0.45);
+      background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.2) 0%,
+        rgba(56, 189, 248, 0.14) 50%,
+        rgba(15, 23, 42, 0.42) 100%
+      );
+      box-shadow:
+        0 14px 34px -6px rgba(2, 132, 199, 0.32),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.6),
+        inset 0 -1px 3px rgba(56, 189, 248, 0.28);
+    }
+    .liquid-btn:active {
+      transform: scale(0.965);
+      transition-duration: 0.12s;
+    }
+
+    /* Волнистый бейдж как в референс-видео */
+    @keyframes slowSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .scallop-spin {
+      animation: slowSpin 26s linear infinite;
+    }
+
+    /* Мокап смартфона iOS 26 */
+    .phone-frame {
+      width: 100%;
+      max-width: 392px;
+      min-height: 750px;
+      border-radius: 48px;
+      background: linear-gradient(180deg, #060d1f 0%, #030712 100%);
+      border: 2px solid rgba(148, 197, 255, 0.25);
+      box-shadow:
+        0 30px 80px -15px rgba(0, 0, 0, 0.9),
+        0 0 0 6px rgba(8, 18, 38, 0.85),
+        inset 0 0 24px rgba(56, 189, 248, 0.12);
+      position: relative;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    /* Динамический остров */
+    .dynamic-island {
+      width: 108px;
+      height: 28px;
+      background: #000;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.12);
+    }
+
+    /* Градиентная шапка главного экрана (вдохновлена розовой карточкой из видео, но в сине-сапфировом хим-стиле) */
+    .hero-glass-header {
+      background:
+        radial-gradient(circle at 50% 10%, rgba(56, 189, 248, 0.45), transparent 65%),
+        linear-gradient(180deg, #1d4ed8 0%, #0f2964 62%, #07122b 100%);
+      border-bottom: 1px solid rgba(186, 230, 253, 0.2);
+    }
+
+    /* Переключение экранов */
+    .screen-view {
+      transition:
+        opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.46s cubic-bezier(0.2, 1.24, 0.32, 1),
+        filter 0.36s ease;
+      will-change: transform, opacity, filter;
+    }
+    .screen-hidden-right {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(34px) scale(0.965);
+      filter: blur(4px);
+      position: absolute;
+      inset: 0;
+    }
+    .screen-hidden-left {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-34px) scale(0.965);
+      filter: blur(4px);
+      position: absolute;
+      inset: 0;
+    }
+    .screen-active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0) scale(1);
+      filter: blur(0);
+      position: relative;
+    }
+
+    /* Плавное появление элементов внутри активного экрана */
+    @keyframes staggerUp {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .screen-active .stagger-item {
+      animation: staggerUp 0.44s cubic-bezier(0.2, 1.22, 0.32, 1) both;
+    }
+    .screen-active .stagger-delay-1 { animation-delay: 0.04s; }
+    .screen-active .stagger-delay-2 { animation-delay: 0.09s; }
+    .screen-active .stagger-delay-3 { animation-delay: 0.14s; }
+
+    /* Анимация выезда нижнего модального окна */
+    @keyframes sheetPopUp {
+      0% {
+        opacity: 0;
+        transform: translateY(28px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .sheet-enter {
+      animation: sheetPopUp 0.38s cubic-bezier(0.2, 1.26, 0.32, 1) both;
+    }
+
+    /* Тумблер iOS 26 Liquid Glass */
+    .ios-switch {
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      position: relative;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+    }
+    .ios-switch.on {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      border-color: rgba(186, 230, 253, 0.65);
+      box-shadow: 0 0 16px rgba(14, 165, 233, 0.55);
+    }
+    .ios-switch-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .ios-switch.on .ios-switch-thumb {
+      transform: translateX(20px);
+    }
+
+    /* Оверлей промо-интро (как в начале и конце видео с крупным 5.0) */
+    #promoOverlay {
+      transition: opacity 0.45s ease, backdrop-filter 0.45s ease;
+    }
+    @keyframes pulseVersion {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.45)); }
+      50% { transform: scale(1.05); filter: drop-shadow(0 0 38px rgba(56, 189, 248, 0.85)); }
+    }
+    .version-glow {
+      animation: pulseVersion 2.6s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="px-4 py-6 sm:py-8">
+
+  <!-- Фоновая химическая сетка и свечения -->
+  <div class="chem-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <!-- Верхний фирменный логотип в стиле референс-видео -->
+  <header class="relative z-10 flex flex-col items-center mb-5 text-center">
+    <div class="flex items-center gap-3.5">
+      <!-- Волнистый лабораторно-музыкальный бейдж -->
+      <div class="relative w-12 h-12 flex items-center justify-center">
+        <svg class="w-12 h-12 scallop-spin drop-shadow-[0_0_16px_rgba(56,189,248,0.55)]" viewBox="0 0 100 100">
+          <defs>
+            <linearGradient id="badgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#bae6fd" />
+              <stop offset="50%" stop-color="#38bdf8" />
+              <stop offset="100%" stop-color="#1d4ed8" />
+            </linearGradient>
+          </defs>
+          <path fill="url(#badgeGrad)" d="M50 3 C57 3 61 11 68 13 C75 15 83 11 88 17 C93 23 89 31 92 38 C95 45 100 50 97 57 C94 64 86 67 84 74 C82 81 86 89 80 94 C74 99 66 95 59 97 C52 99 48 100 41 97 C34 94 26 99 20 94 C14 89 18 81 16 74 C14 67 6 64 3 57 C0 50 5 45 8 38 C11 31 7 23 12 17 C17 11 25 15 32 13 C39 11 43 3 50 3 Z"/>
+        </svg>
+        <!-- Иконка ноты-колбы внутри -->
+        <svg class="w-6 h-6 text-slate-950 absolute" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M14 3v9.55A4.001 4.001 0 1 0 16 16V7h4V3h-6zm-4 15a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>
+          <circle cx="18.5" cy="11.5" r="1.5" opacity="0.7"/>
+        </svg>
+      </div>
+
+      <div class="text-left">
+        <div class="flex items-center gap-2">
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-white via-sky-100 to-sky-300 bg-clip-text text-transparent">
+            TiktokNew
+          </h1>
+          <span class="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider rounded-full bg-sky-500/20 border border-sky-400/35 text-sky-200">
+            Chem Lab
+          </span>
+        </div>
+        <p class="text-xs text-sky-200/70">iOS 26 Liquid Glass UI • Молекулярная сборка</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Панель быстрого переключения экранов (как на 0:01 и 0:03 видео) -->
+  <div class="relative z-10 flex flex-wrap items-center justify-center gap-2 mb-5">
+    <button onclick="switchScreen('home')" id="tabHome" class="liquid-glass liquid-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold text-white border-sky-300/50 bg-sky-500/20">
+      🧪 Главная мода (v5.0)
+    </button>
+    <button onclick="switchScreen('settings')" id="tabSettings" class="liquid-glass liquid-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold text-sky-100/80">
+      ⚙️ Настройки мода
+    </button>
+    <button onclick="enterTiktokClient()" class="liquid-glass liquid-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold text-sky-200">
+      🎵 Войти в TikTok
+    </button>
+    <button onclick="playPromoAnimation()" class="liquid-glass liquid-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold text-cyan-200">
+      ▶ Интро-анимация 5.0
+    </button>
+  </div>
+
+  <!-- МОКАП СМАРТФОНА -->
+  <main class="phone-frame flex flex-col justify-between">
+
+    <!-- Статус-бар iOS 26 -->
+    <div class="relative z-20 flex items-center justify-between px-7 pt-3.5 pb-2 text-xs font-semibold text-white/90 select-none">
+      <span>00:67</span>
+      <div class="dynamic-island flex items-center justify-end px-2.5">
+        <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <!-- Сигнал -->
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="14" width="3" height="6" rx="1"/><rect x="7" y="11" width="3" height="9" rx="1"/><rect x="12" y="7" width="3" height="13" rx="1"/><rect x="17" y="3" width="3" height="17" rx="1"/></svg>
+        <!-- Wi-Fi -->
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 18c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm-4.9-2.3l1.4 1.4C9.4 16.4 10.6 16 12 16s2.6.4 3.5 1.1l1.4-1.4C15.6 14.6 13.9 14 12 14s-3.6.6-4.9 1.7zm-2.8-2.8l1.4 1.4C7.3 13 9.5 12 12 12s4.7 1 6.3 2.3l1.4-1.4C17.7 11.1 15 10 12 10s-5.7 1.1-7.7 2.9z"/></svg>
+        <!-- Батарея -->
+        <div class="px-1.5 py-0.5 rounded-md bg-white/20 text-[10px] font-bold">87</div>
+      </div>
+    </div>
+
+    <!-- КОНТЕЙНЕР ЭКРАНОВ МОДА -->
+    <div class="relative flex-1 overflow-y-auto overflow-x-hidden px-4 pb-6">
+
+      <!-- ========================================================= -->
+      <!-- ЭКРАН 1: ГЛАВНЫЙ ЭКРАН МОДА (как на 0:03 в видеореференсе) -->
+      <!-- ========================================================= -->
+      <section id="screenHome" class="screen-view screen-active flex flex-col gap-4">
+
+        <!-- Карточка-шапка с градиентом и бейджем TiktokNew v5.0 -->
+        <div class="hero-glass-header stagger-item rounded-[30px] p-4 pt-3 pb-6 relative overflow-hidden shadow-xl">
+          <!-- Декоративная молекула на фоне шапки -->
+          <svg class="absolute -right-6 -bottom-6 w-36 h-36 text-sky-300/10 pointer-events-none" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="50,10 85,30 85,70 50,90 15,70 15,30" />
+            <circle cx="50" cy="50" r="14" />
+            <line x1="50" y1="10" x2="50" y2="36" />
+          </svg>
+
+          <!-- Верхние кнопки Назад и Меню -->
+          <div class="flex items-center justify-between mb-3">
+            <button onclick="switchScreen('settings')" title="Настройки мода" class="liquid-glass liquid-btn w-9 h-9 rounded-full flex items-center justify-center text-white">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <button onclick="enterTiktokClient()" class="text-[11px] font-semibold px-3 py-1 rounded-full bg-sky-400/20 hover:bg-sky-400/30 border border-sky-200/35 text-sky-100 transition active:scale-95">
+              Запуск клиента TikTok →
+            </button>
+            <button onclick="showToast('Формула TiktokNew v5.0 активна')" title="Инфо" class="liquid-glass liquid-btn w-9 h-9 rounded-full flex items-center justify-center text-white">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+            </button>
+          </div>
+
+          <!-- Центральный логотип внутри карточки -->
+          <div class="flex flex-col items-center text-center mt-1">
+            <div class="relative w-16 h-16 flex items-center justify-center mb-2">
+              <svg class="w-16 h-16 scallop-spin drop-shadow-[0_6px_18px_rgba(0,0,0,0.4)]" viewBox="0 0 100 100">
+                <path fill="rgba(255,255,255,0.22)" d="M50 3 C57 3 61 11 68 13 C75 15 83 11 88 17 C93 23 89 31 92 38 C95 45 100 50 97 57 C94 64 86 67 84 74 C82 81 86 89 80 94 C74 99 66 95 59 97 C52 99 48 100 41 97 C34 94 26 99 20 94 C14 89 18 81 16 74 C14 67 6 64 3 57 C0 50 5 45 8 38 C11 31 7 23 12 17 C17 11 25 15 32 13 C39 11 43 3 50 3 Z"/>
+              </svg>
+              <!-- Химическая колба + нота -->
+              <svg class="w-7 h-7 text-white absolute" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M9 3v2h1v4.34L5.6 16.6A2 2 0 0 0 7.31 19.6h9.38a2 2 0 0 0 1.71-3L14 9.34V5h1V3H9zm3 8.2 3.15 5.2H8.85L12 11.2z"/>
+              </svg>
+            </div>
+            <h2 class="text-xl font-bold tracking-tight text-white">TiktokNew</h2>
+            <span class="text-xs font-medium text-sky-200/85 mt-0.5">v5.0 • Liquid Formula</span>
+          </div>
+        </div>
+
+        <!-- СЕТКА 2x2 В СТИЛЕ ЖИДКОГО СТЕКЛА (Регион, Лента, Внешний вид, Автопродление) -->
+        <div class="grid grid-cols-2 gap-3 -mt-6 px-1 stagger-item stagger-delay-1">
+          <!-- 1. Регион -->
+          <button onclick="openRegionModal()" class="liquid-glass liquid-btn rounded-[24px] p-4 text-left flex flex-col justify-between min-h-[104px]">
+            <div class="flex items-center justify-between w-full">
+              <span id="homeRegionFlag" class="text-xl">🇺🇸</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-400/20 text-sky-200 border border-sky-300/25">Активно</span>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-white">Регион</div>
+              <div id="homeRegionName" class="text-[11px] text-sky-200/75 mt-0.5">США (US)</div>
+            </div>
+          </button>
+
+          <!-- 2. Лента -->
+          <button onclick="switchScreen('settings')" class="liquid-glass liquid-btn rounded-[24px] p-4 text-left flex flex-col justify-between min-h-[104px]">
+            <div class="flex items-center justify-between w-full">
+              <div class="w-8 h-8 rounded-xl bg-sky-400/20 border border-sky-300/30 flex items-center justify-center text-sky-200">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+              </div>
+              <span class="text-[11px] font-semibold text-sky-300" id="homeFilterBadge">3 фильтра</span>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-white">Лента</div>
+              <div class="text-[11px] text-sky-200/75 mt-0.5">Очистка реагентов</div>
+            </div>
+          </button>
+
+          <!-- 3. Внешний вид -->
+          <button onclick="cycleGlassTint()" class="liquid-glass liquid-btn rounded-[24px] p-4 text-left flex flex-col justify-between min-h-[104px]">
+            <div class="flex items-center justify-between w-full">
+              <div class="w-8 h-8 rounded-xl bg-indigo-400/25 border border-indigo-300/30 flex items-center justify-center text-indigo-200">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+              </div>
+              <span id="themeBadge" class="text-[10px] font-semibold text-indigo-200">iOS 26</span>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-white">Внешний вид</div>
+              <div class="text-[11px] text-sky-200/75 mt-0.5">Жидкое стекло</div>
+            </div>
+          </button>
+
+          <!-- 4. Автопродление -->
+          <button onclick="toggleAutoScroll()" class="liquid-glass liquid-btn rounded-[24px] p-4 text-left flex flex-col justify-between min-h-[104px]">
+            <div class="flex items-center justify-between w-full">
+              <div class="w-8 h-8 rounded-xl bg-cyan-400/20 border border-cyan-300/30 flex items-center justify-center text-cyan-200">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/></svg>
+              </div>
+              <span id="autoScrollState" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">ВКЛ</span>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-white">Автопродление</div>
+              <div class="text-[11px] text-sky-200/75 mt-0.5">Цепная реакция</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- СЕКЦИЯ «СООБЩЕСТВО» -->
+        <div class="mt-1 stagger-item stagger-delay-2">
+          <div class="px-2 mb-2 text-xs font-semibold uppercase tracking-wider text-sky-300/70">
+            Сообщество лаборатории
+          </div>
+          <div class="liquid-glass rounded-[26px] divide-y divide-white/10">
+            <button onclick="showToast('Переход в Telegram-канал @TiktokNewLab')" class="liquid-btn w-full px-4 py-3.5 flex items-center justify-between text-left first:rounded-t-[26px]">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+                </span>
+                <span class="text-sm font-medium text-white">Мы в Telegram</span>
+              </div>
+              <svg class="w-4 h-4 text-sky-200/60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+
+            <button onclick="showToast('FAQ: APK устанавливается поверх или как клон')" class="liquid-btn w-full px-4 py-3.5 flex items-center justify-between text-left">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300 font-bold text-xs">
+                  ?
+                </span>
+                <span class="text-sm font-medium text-white">Частые вопросы</span>
+              </div>
+              <svg class="w-4 h-4 text-sky-200/60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+
+            <button onclick="showToast('Спасибо за поддержку синтеза TiktokNew! 💙')" class="liquid-btn w-full px-4 py-3.5 flex items-center justify-between text-left last:rounded-b-[26px]">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-300">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                </span>
+                <span class="text-sm font-medium text-white">Поддержать разработку</span>
+              </div>
+              <svg class="w-4 h-4 text-sky-200/60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================= -->
+      <!-- ЭКРАН 2: НАСТРОЙКИ МОДА (полностью как на 0:01 в видеореференсе) -->
+      <!-- ============================================================= -->
+      <section id="screenSettings" class="screen-view screen-hidden-right flex flex-col gap-4 pt-1">
+
+        <!-- Шапка экрана настроек -->
+        <div class="flex items-center gap-3 px-1 stagger-item">
+          <button onclick="switchScreen('home')" class="liquid-glass liquid-btn w-10 h-10 rounded-full flex items-center justify-center text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <div>
+            <h2 class="text-xl font-extrabold tracking-tight text-white">Настройки мода</h2>
+            <p class="text-[11px] text-sky-300/75">TiktokNew v5.0 • Реактор параметров</p>
+          </div>
+        </div>
+
+        <!-- Верхняя группа ссылок и обновлений (как в видео) -->
+        <div class="liquid-glass rounded-[26px] divide-y divide-white/10 stagger-item stagger-delay-1">
+          <button onclick="showToast('Открываем Telegram-канал TiktokNew...')" class="liquid-btn w-full px-4 py-3.5 flex items-center justify-between text-left first:rounded-t-[26px]">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+              </span>
+              <span class="text-sm font-medium text-white">Наш Telegram канал</span>
+            </div>
+            <svg class="w-4 h-4 text-sky-200/60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+
+          <button onclick="checkGithubUpdates()" class="liquid-btn w-full px-4 py-3.5 flex items-center justify-between text-left">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300">
+                <svg id="updateSpinner" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              </span>
+              <div>
+                <div class="text-sm font-medium text-white">Проверить обновления</div>
+                <div id="updateStatusText" class="text-[11px] text-sky-300/70">GitHub Releases • v5.0.0 APK</div>
+              </div>
+            </div>
+            <svg class="w-4 h-4 text-sky-200/60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+
+          <button onclick="showToast('Донат-реактор открыт! Спасибо за поддержку')" class="liquid-btn w-full px-4 py-3.5 flex items-center justify-between text-left last:rounded-b-[26px]">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-300">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              </span>
+              <span class="text-sm font-medium text-white">Поддержать разработку</span>
+            </div>
+            <svg class="w-4 h-4 text-sky-200/60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <!-- Раздел «Регион» -->
+        <div class="stagger-item stagger-delay-2">
+          <div class="px-2 mb-1.5 text-xs font-semibold uppercase tracking-wider text-sky-300/70">
+            Регион
+          </div>
+          <div class="liquid-glass rounded-[26px] divide-y divide-white/10">
+            <!-- Подмена региона -->
+            <div class="px-4 py-3.5 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-200">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                </span>
+                <span class="text-sm font-medium text-white">Подмена региона</span>
+              </div>
+              <div id="regionSpoofSwitch" onclick="toggleRegionSpoof()" class="ios-switch on" role="switch" aria-checked="true">
+                <div class="ios-switch-thumb"></div>
+              </div>
+            </div>
+
+            <!-- Выбор страны -->
+            <button onclick="openRegionModal()" class="liquid-btn w-full px-4 py-3.5 flex items-center justify-between text-left rounded-b-[26px]">
+              <div class="flex items-center gap-3">
+                <span id="settingsRegionFlag" class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center text-lg">🇺🇸</span>
+                <span id="settingsRegionName" class="text-sm font-medium text-white">США</span>
+              </div>
+              <svg class="w-4 h-4 text-sky-200/60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Раздел «Фильтры контента» (Слова и теги: 0, Лайки: 500, Просмотры: 10000) -->
+        <div class="stagger-item stagger-delay-3">
+          <div class="px-2 mb-1.5 text-xs font-semibold uppercase tracking-wider text-sky-300/70">
+            Фильтры контента
+          </div>
+          <div class="liquid-glass rounded-[26px] divide-y divide-white/10">
+            <!-- Слова и теги -->
+            <button onclick="openFilterModal('tags')" class="liquid-btn w-full px-4 py-3.5 flex items-center justify-between text-left first:rounded-t-[26px]">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/></svg>
+                </span>
+                <span class="text-sm font-medium text-white">Слова и теги</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="tagsCountValue" class="text-sm font-semibold text-sky-300">0</span>
+                <svg class="w-4 h-4 text-sky-200/60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </div>
+            </button>
+
+            <!-- Лайки -->
+            <button onclick="openFilterModal('likes')" class="liquid-btn w-full px-4 py-3.5 flex items-center justify-between text-left">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                </span>
+                <span class="text-sm font-medium text-white">Лайки</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="likesCountValue" class="text-sm font-semibold text-sky-300">500</span>
+                <svg class="w-4 h-4 text-sky-200/60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </div>
+            </button>
+
+            <!-- Просмотры -->
+            <button onclick="openFilterModal('views')" class="liquid-btn w-full px-4 py-3.5 flex items-center justify-between text-left last:rounded-b-[26px]">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-300">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                </span>
+                <span class="text-sm font-medium text-white">Просмотры</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="viewsCountValue" class="text-sm font-semibold text-sky-300">10000</span>
+                <svg class="w-4 h-4 text-sky-200/60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================= -->
+      <!-- ЭКРАН 3: ВХОД В КЛИЕНТ TIKTOK (демо-лента с приветствием снизу) -->
+      <!-- ============================================================= -->
+      <section id="screenClient" class="screen-view screen-hidden-right flex flex-col justify-between min-h-[590px] pt-1">
+        <div class="flex items-center justify-between px-1 stagger-item">
+          <button onclick="switchScreen('home')" class="liquid-glass liquid-btn w-10 h-10 rounded-full flex items-center justify-center text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <span class="text-xs font-semibold px-3 py-1 rounded-full bg-sky-500/20 border border-sky-300/30 text-sky-100">
+            TikTok Client • <span id="clientActiveRegion">США (US)</span>
+          </span>
+          <button onclick="switchScreen('settings')" class="liquid-glass liquid-btn w-10 h-10 rounded-full flex items-center justify-center text-white" title="Меню TiktokNew">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+
+        <!-- Центральная карточка активной сессии клиента -->
+        <div class="liquid-glass rounded-[28px] p-5 my-auto text-center stagger-item stagger-delay-1">
+          <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-sky-500/20 border border-sky-300/35 flex items-center justify-center text-2xl shadow-lg">
+            🧪
+          </div>
+          <h3 class="text-lg font-extrabold text-white">Лента TikTok активна</h3>
+          <p class="text-xs text-sky-200/75 mt-1 leading-relaxed">
+            Мод <span class="text-sky-200 font-semibold">TiktokNew v5.0</span> применён к сессии клиента. Фильтры и регион синхронизированы.
+          </p>
+          <div class="mt-4 flex items-center justify-center gap-2 text-[11px] text-sky-200/90">
+            <span class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15">Лайки ≥ <strong id="clientLikesVal">500</strong></span>
+            <span class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15">Просмотры ≥ <strong id="clientViewsVal">10000</strong></span>
+          </div>
+          <button onclick="triggerWelcomeBanner()" class="liquid-glass liquid-btn mt-4 w-full py-2.5 rounded-2xl text-xs font-semibold text-sky-100">
+            Повторить баннер входа
+          </button>
+        </div>
+
+        <div class="text-center text-[11px] text-sky-300/60 pb-1 stagger-item stagger-delay-2">
+          Рекомендации • Подписки • Лаборатория Н
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Нижняя полоска iOS Home Indicator -->
+    <div class="py-2.5 flex justify-center">
+      <div class="w-32 h-1 rounded-full bg-white/30"></div>
+    </div>
+
+    <!-- Нижний баннер входа в клиент TikTok ("Добро пожаловать,сделано Н") -->
+    <div id="clientWelcomeBanner" class="pointer-events-none opacity-0 translate-y-6 scale-95 transition-all duration-400 ease-out absolute bottom-12 left-3.5 right-3.5 z-30 flex justify-center">
+      <div class="liquid-glass w-full px-4 py-3 rounded-2xl text-xs sm:text-sm font-semibold text-white text-center shadow-2xl border-sky-200/50 bg-sky-950/70">
+        Добро пожаловать,сделано Н
+      </div>
+    </div>
+
+    <!-- Всплывающее iOS 26 Liquid Glass уведомление внутри телефона -->
+    <div id="phoneToast" class="pointer-events-none opacity-0 translate-y-3 scale-95 transition-all duration-300 ease-out absolute bottom-24 left-4 right-4 z-30 flex justify-center">
+      <div class="liquid-glass px-4 py-2.5 rounded-2xl text-xs font-medium text-white text-center shadow-2xl border-sky-300/40">
+        <span id="phoneToastText">Готово</span>
+      </div>
+    </div>
+
+    <!-- Модальное окно выбора региона / фильтров внутри телефона -->
+    <div id="innerModal" class="hidden absolute inset-0 z-40 bg-slate-950/75 backdrop-blur-md flex items-end p-3 transition-opacity duration-200">
+      <div id="innerModalSheet" class="liquid-glass sheet-enter w-full rounded-[32px] p-5 border-sky-300/35 shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <h3 id="modalTitle" class="text-base font-bold text-white">Выбор региона</h3>
+          <button onclick="closeInnerModal()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/80 hover:bg-white/20 transition">✕</button>
+        </div>
+        <div id="modalBody" class="space-y-2"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Нижний блок для GitHub Releases (скачивание APK) -->
+  <footer class="relative z-10 mt-6 flex flex-col sm:flex-row items-center gap-3">
+    <a href="#github-release" onclick="event.preventDefault(); showToast('Ссылка на APK в GitHub Releases готова к привязке!')" class="liquid-glass liquid-btn px-5 py-3 rounded-2xl flex items-center gap-3 text-sm font-semibold text-white">
+      <svg class="w-5 h-5 text-sky-300" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+      <span>Скачать TiktokNew_v5.0.apk</span>
+      <span class="text-xs px-2 py-0.5 rounded-lg bg-sky-400/20 text-sky-200 border border-sky-300/30">GitHub</span>
+    </a>
+  </footer>
+
+  <!-- Оверлей интро-анимации в стиле 0:04 референсного видео (крупное 5.0 на градиенте) -->
+  <div id="promoOverlay" class="fixed inset-0 z-50 hidden flex-col items-center justify-center bg-[#030917]/90 backdrop-blur-2xl">
+    <div class="flex items-center gap-3 mb-6">
+      <div class="w-10 h-10 rounded-full bg-sky-400/25 border border-sky-300/40 flex items-center justify-center text-sky-200 font-bold">⚗️</div>
+      <span class="text-2xl font-extrabold tracking-tight text-white">TiktokNew</span>
+    </div>
+    <div class="version-glow text-8xl sm:text-9xl font-black tracking-tighter bg-gradient-to-b from-white via-sky-200 to-blue-600/40 bg-clip-text text-transparent select-none">
+      5.0
+    </div>
+    <p class="mt-4 text-xs uppercase tracking-[0.25em] text-sky-300/75">Chemistry & Liquid Glass</p>
+  </div>
+
+  <script>
+    // Состояние мода TiktokNew
+    const state = {
+      screen: 'home',
+      regionSpoof: true,
+      region: { flag: '🇺🇸', name: 'США', code: 'US' },
+      autoScroll: true,
+      glassModeIndex: 0,
+      tags: [],
+      minLikes: 500,
+      minViews: 10000
+    };
+
+    const regionsList = [
+      { flag: '🇺🇸', name: 'США', code: 'US' },
+      { flag: '🇰🇿', name: 'Казахстан', code: 'KZ' },
+      { flag: '🇯🇵', name: 'Япония', code: 'JP' },
+      { flag: '🇩🇪', name: 'Германия', code: 'DE' },
+      { flag: '🇰🇷', name: 'Южная Корея', code: 'KR' }
+    ];
+
+    const glassModes = ['iOS 26', 'Кобальт', 'Кристалл'];
+    const screenOrder = ['home', 'settings', 'client'];
+
+    // Плавное переключение между экранами ('home', 'settings', 'client')
+    function switchScreen(target) {
+      if (state.screen === target) return;
+      const prevIndex = screenOrder.indexOf(state.screen);
+      const nextIndex = screenOrder.indexOf(target);
+      const forward = nextIndex >= prevIndex;
+
+      const views = {
+        home: document.getElementById('screenHome'),
+        settings: document.getElementById('screenSettings'),
+        client: document.getElementById('screenClient')
+      };
+
+      Object.keys(views).forEach((key) => {
+        const el = views[key];
+        el.classList.remove('screen-active', 'screen-hidden-right', 'screen-hidden-left');
+        if (key === target) {
+          // Форсируем пересчёт стиля для плавного старта пружинной анимации
+          void el.offsetWidth;
+          el.classList.add('screen-active');
+        } else {
+          el.classList.add(forward ? 'screen-hidden-left' : 'screen-hidden-right');
+        }
+      });
+
+      state.screen = target;
+
+      const tabHome = document.getElementById('tabHome');
+      const tabSettings = document.getElementById('tabSettings');
+      [tabHome, tabSettings].forEach((btn) => {
+        btn.classList.remove('border-sky-300/50', 'bg-sky-500/20', 'text-white');
+      });
+      if (target === 'home' && tabHome) {
+        tabHome.classList.add('border-sky-300/50', 'bg-sky-500/20', 'text-white');
+      } else if (target === 'settings' && tabSettings) {
+        tabSettings.classList.add('border-sky-300/50', 'bg-sky-500/20', 'text-white');
+      }
+
+      if (target === 'client') {
+        syncClientSummary();
+      }
+    }
+
+    function syncClientSummary() {
+      const regionEl = document.getElementById('clientActiveRegion');
+      const likesEl = document.getElementById('clientLikesVal');
+      const viewsEl = document.getElementById('clientViewsVal');
+      if (regionEl) regionEl.textContent = `${state.region.name} (${state.region.code})`;
+      if (likesEl) likesEl.textContent = String(state.minLikes);
+      if (viewsEl) viewsEl.textContent = String(state.minViews);
+    }
+
+    // Показ нижнего баннера при входе в клиент TikTok
+    let welcomeTimer = null;
+    function triggerWelcomeBanner() {
+      const banner = document.getElementById('clientWelcomeBanner');
+      if (!banner) return;
+      banner.classList.remove('opacity-0', 'translate-y-6', 'scale-95');
+      banner.classList.add('opacity-100', 'translate-y-0', 'scale-100');
+      clearTimeout(welcomeTimer);
+      welcomeTimer = setTimeout(() => {
+        banner.classList.remove('opacity-100', 'translate-y-0', 'scale-100');
+        banner.classList.add('opacity-0', 'translate-y-6', 'scale-95');
+      }, 2800);
+    }
+
+    // Вход в клиент TikTok с анимацией и нижним приветствием
+    function enterTiktokClient() {
+      switchScreen('client');
+      setTimeout(() => {
+        triggerWelcomeBanner();
+      }, 140);
+    }
+
+    // Всплывающее стеклянное уведомление
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('phoneToast');
+      const text = document.getElementById('phoneToastText');
+      text.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-3', 'scale-95');
+      toast.classList.add('opacity-100', 'translate-y-0', 'scale-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0', 'scale-100');
+        toast.classList.add('opacity-0', 'translate-y-3', 'scale-95');
+      }, 2200);
+    }
+
+    // Переключение автопродления
+    function toggleAutoScroll() {
+      state.autoScroll = !state.autoScroll;
+      const badge = document.getElementById('autoScrollState');
+      if (state.autoScroll) {
+        badge.textContent = 'ВКЛ';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/30';
+        showToast('Автопродление ленты включено');
+      } else {
+        badge.textContent = 'ВЫКЛ';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-slate-300 border border-white/15';
+        showToast('Автопродление ленты отключено');
+      }
+    }
+
+    // Переключение оттенка Liquid Glass
+    function cycleGlassTint() {
+      state.glassModeIndex = (state.glassModeIndex + 1) % glassModes.length;
+      const modeName = glassModes[state.glassModeIndex];
+      document.getElementById('themeBadge').textContent = modeName;
+      showToast(`Режим стекла: ${modeName}`);
+    }
+
+    // Тумблер подмены региона
+    function toggleRegionSpoof() {
+      state.regionSpoof = !state.regionSpoof;
+      const sw = document.getElementById('regionSpoofSwitch');
+      sw.classList.toggle('on', state.regionSpoof);
+      sw.setAttribute('aria-checked', String(state.regionSpoof));
+      showToast(state.regionSpoof ? `Подмена региона: ${state.region.name}` : 'Подмена региона выключена');
+    }
+
+    // Проверка обновлений с GitHub
+    function checkGithubUpdates() {
+      const spinner = document.getElementById('updateSpinner');
+      const status = document.getElementById('updateStatusText');
+      spinner.classList.add('animate-spin');
+      status.textContent = 'Запрос к api.github.com...';
+      setTimeout(() => {
+        spinner.classList.remove('animate-spin');
+        status.textContent = 'Установлена актуальная версия v5.0';
+        showToast('Обновлений нет: у вас свежий релиз v5.0');
+      }, 950);
+    }
+
+    // Модальное окно выбора региона
+    function openRegionModal() {
+      const modal = document.getElementById('innerModal');
+      const title = document.getElementById('modalTitle');
+      const body = document.getElementById('modalBody');
+      title.textContent = 'Выберите регион синтеза';
+      body.innerHTML = regionsList.map(r => `
+        <button onclick="selectRegion('${r.flag}', '${r.name}', '${r.code}')" class="liquid-btn w-full px-4 py-3 rounded-2xl flex items-center justify-between bg-white/5 hover:bg-sky-500/20 border ${state.region.code === r.code ? 'border-sky-400/60 bg-sky-500/15' : 'border-white/10'}">
+          <span class="flex items-center gap-3 text-sm font-medium text-white">
+            <span class="text-lg">${r.flag}</span>
+            <span>${r.name}</span>
+          </span>
+          ${state.region.code === r.code ? '<span class="text-xs font-bold text-sky-300">✓</span>' : ''}
+        </button>
+      `).join('');
+      modal.classList.remove('hidden');
+    }
+
+    function selectRegion(flag, name, code) {
+      state.region = { flag, name, code };
+      document.getElementById('homeRegionFlag').textContent = flag;
+      document.getElementById('homeRegionName').textContent = `${name} (${code})`;
+      document.getElementById('settingsRegionFlag').textContent = flag;
+      document.getElementById('settingsRegionName').textContent = name;
+      closeInnerModal();
+      showToast(`Регион изменён: ${flag} ${name}`);
+    }
+
+    // Модальное окно настройки фильтров контента (слова, лайки, просмотры)
+    function openFilterModal(type) {
+      const modal = document.getElementById('innerModal');
+      const title = document.getElementById('modalTitle');
+      const body = document.getElementById('modalBody');
+
+      if (type === 'tags') {
+        title.textContent = 'Стоп-слова и теги';
+        body.innerHTML = `
+          <div class="flex gap-2">
+            <input id="tagInput" type="text" placeholder="Например: #реклама" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-sky-300/30 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-sky-400">
+            <button onclick="addStopTag()" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs">Добавить</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-2 max-h-28 overflow-y-auto">
+            ${state.tags.length === 0 ? '<span class="text-xs text-slate-400">Список пуст (0 тегов)</span>' : state.tags.map((t, idx) => `
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/20 border border-sky-300/30 text-xs text-sky-100">
+                ${t}
+                <button onclick="removeStopTag(${idx})" class="text-sky-300 hover:text-white font-bold">×</button>
+              </span>
+            `).join('')}
+          </div>
+        `;
+      } else if (type === 'likes') {
+        title.textContent = 'Минимум лайков для ленты';
+        body.innerHTML = `
+          <div class="space-y-3">
+            <input id="likesInput" type="number" min="0" step="100" value="${state.minLikes}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-sky-300/30 text-sm text-white focus:outline-none focus:border-sky-400">
+            <div class="flex gap-2">
+              ${[0, 500, 1000, 5000].map(v => `<button onclick="document.getElementById('likesInput').value=${v}" class="flex-1 py-1.5 rounded-xl bg-white/10 text-xs font-semibold text-sky-200 hover:bg-sky-500/25">${v}</button>`).join('')}
+            </div>
+            <button onclick="saveThreshold('likes')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-blue-600 text-white font-bold text-sm">Сохранить порог</button>
+          </div>
+        `;
+      } else if (type === 'views') {
+        title.textContent = 'Минимум просмотров';
+        body.innerHTML = `
+          <div class="space-y-3">
+            <input id="viewsInput" type="number" min="0" step="1000" value="${state.minViews}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-sky-300/30 text-sm text-white focus:outline-none focus:border-sky-400">
+            <div class="flex gap-2">
+              ${[1000, 10000, 50000, 100000].map(v => `<button onclick="document.getElementById('viewsInput').value=${v}" class="flex-1 py-1.5 rounded-xl bg-white/10 text-xs font-semibold text-sky-200 hover:bg-sky-500/25">${v}</button>`).join('')}
+            </div>
+            <button onclick="saveThreshold('views')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-blue-600 text-white font-bold text-sm">Сохранить порог</button>
+          </div>
+        `;
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function addStopTag() {
+      const input = document.getElementById('tagInput');
+      const val = input.value.trim();
+      if (!val) return;
+      state.tags.push(val);
+      document.getElementById('tagsCountValue').textContent = state.tags.length;
+      openFilterModal('tags');
+    }
+
+    function removeStopTag(idx) {
+      state.tags.splice(idx, 1);
+      document.getElementById('tagsCountValue').textContent = state.tags.length;
+      openFilterModal('tags');
+    }
+
+    function saveThreshold(type) {
+      if (type === 'likes') {
+        const val = Math.max(0, parseInt(document.getElementById('likesInput').value || '0', 10));
+        state.minLikes = val;
+        document.getElementById('likesCountValue').textContent = val;
+        showToast(`Фильтр лайков: от ${val}`);
+      } else {
+        const val = Math.max(0, parseInt(document.getElementById('viewsInput').value || '0', 10));
+        state.minViews = val;
+        document.getElementById('viewsCountValue').textContent = val;
+        showToast(`Фильтр просмотров: от ${val}`);
+      }
+      closeInnerModal();
+    }
+
+    function closeInnerModal() {
+      const sheet = document.getElementById('innerModalSheet');
+      const modal = document.getElementById('innerModal');
+      if (sheet) {
+        sheet.classList.remove('sheet-enter');
+        void sheet.offsetWidth;
+        sheet.classList.add('sheet-enter');
+      }
+      modal.classList.add('hidden');
+    }
+
+    // Промо-анимация в стиле 0:04 из видео (крупная версия 5.0 с размытием)
+    function playPromoAnimation() {
+      const overlay = document.getElementById('promoOverlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }, 1700);
+    }
+  </script>
+</body>
+</html>
+```
