@@ -1,0 +1,13 @@
+{
+  "name": "tiktoknew-lab",
+  "version": "5.0.0",
+  "description": "TiktokNew Chemistry & Liquid Glass Edition",
+  "scripts": {
+    "build": "echo 'Static HTML ready'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  }
+}
