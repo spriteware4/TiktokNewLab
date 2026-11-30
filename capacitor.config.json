@@ -1,0 +1,9 @@
+{
+  "appId": "com.tiktoknew.lab",
+  "appName": "TiktokNew",
+  "webDir": "TiktokNewLab/www",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#02050c"
+  }
+}
